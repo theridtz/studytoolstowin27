@@ -1,0 +1,9 @@
+.badge,.level{display:inline-flex;align-items:center;padding:11px;border-radius:13px;background:#ffffffad;color:var(--ink);font-weight:700}
+.badge svg{width:28px;height:28px}.badge{margin-bottom:17px}.arrow{float:right;font-size:23px;color:var(--ink)}
+.work,.tree,.panel{overflow-wrap:anywhere;min-width:0}.two>div{min-width:0}
+.work textarea{min-height:125px}.work details,details{margin:20px 0}summary{cursor:pointer;font-weight:bold;color:#245cf3}
+.prompt,.feedback{border-radius:16px;padding:clamp(18px,4vw,38px);background:#edf3ff;margin:18px 0;font:700 clamp(21px,2.3vw,32px) Space;text-align:center}.scramble{letter-spacing:.14em}.feedback{background:#e2f9f0;font:500 18px DM}
+.l0{background:#ffdbdb}.l1{background:#ffedc9}.l2{background:#dceaff}.l3{background:#bef6db}
+.tree,.tree ul{list-style:none;padding:0}.tree ul{margin-left:18px;border-left:2px solid #afc8ff;padding-left:16px}.tree li>div{display:flex;width:fit-content;max-width:100%;flex-wrap:wrap;align-items:center;border-radius:14px;background:#e3eeff;margin:9px 0;padding:8px 14px;font-weight:700}.tree ul ul li>div{background:#f3eaff}.tree button{padding:5px 8px}
+aside button{flex-shrink:0}aside label{margin-top:12px}img.ref{display:block;max-width:100%;max-height:65vh;object-fit:contain}pre{white-space:pre-wrap;overflow-wrap:anywhere}.panel input,.panel select{min-width:0;max-width:100%}
+@media print{aside,header,button{display:none!important}body{--side:0px}}
