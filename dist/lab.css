@@ -7,3 +7,4 @@
 .tree,.tree ul{list-style:none;padding:0}.tree ul{margin-left:18px;border-left:2px solid #afc8ff;padding-left:16px}.tree li>div{display:flex;width:fit-content;max-width:100%;flex-wrap:wrap;align-items:center;border-radius:14px;background:#e3eeff;margin:9px 0;padding:8px 14px;font-weight:700}.tree ul ul li>div{background:#f3eaff}.tree button{padding:5px 8px}
 aside button{flex-shrink:0}aside label{margin-top:12px}img.ref{display:block;max-width:100%;max-height:65vh;object-fit:contain}pre{white-space:pre-wrap;overflow-wrap:anywhere}.panel input,.panel select{min-width:0;max-width:100%}
 @media print{aside,header,button{display:none!important}body{--side:0px}}
+.feedback.eli{text-align:left;padding:20px;line-height:1.5}.eli p{white-space:pre-wrap;margin:6px 0 14px}.eli p:last-child{margin-bottom:0}

@@ -11,15 +11,16 @@ const kit=[
 ['Mind Map Builder','network','Branch out from a topic and link related ideas.'],
 ['Analogy Builder','scale','Compare an unfamiliar concept with something you know.'],
 ['Picture It','image','Sketch a visual cue for an abstract idea.'],
-['Storify It','book-open','Weave key facts into a story you can retell.']]
+['Storify It','book-open','Weave key facts into a story you can retell.'],
+['ELI5','speech','Explain Like I’m 5. Turn tricky notes into simple words and everyday examples.']]
 const toolName=x=>x.t<3?tools[x.t]:kit[x.t-3][0], act=(l,a)=>btn(l,a,'primary'), bar=s=>'<div class=bar>'+s+'</div>'
 function sideTools(){return '<label>LEARNING TOOLS</label>'+kit.map(([n,i],j)=>btn(icon(i)+n,'launch('+j+')',r?.t===3+j?'active':'')).join('')}
 let group=0
 function studio(){
 let recent=all().find(x=>x.t>=3&&x.step)
-return `<div class=hero><div class=kicker>${icon('sparkles')} THE LEARNING LAB</div><h1>Ready to study?</h1><p>One set of notes. 13 ways to practise.</p>${act(icon('upload')+'Add study notes','launch(0,true)')}</div>
+return `<div class=hero><div class=kicker>${icon('sparkles')} THE LEARNING LAB</div><h1>Ready to study?</h1><p>One set of notes. ${kit.length} ways to practise.</p>${act(icon('upload')+'Add study notes','launch(0,true)')}</div>
 ${recent?'<div class=line><h3>Continue studying</h3>'+btn('Study library →','go(2)','link')+'</div>'+rows([recent]):''}
-<div class=line><h2>Learning tools</h2></div>${bar(['All 13','Recall','Memory & connections'].map((s,i)=>btn(s,'group='+i+';render()',group===i?'primary':'soft')).join(''))}
+<div class=line><h2>Learning tools</h2></div>${bar(['All '+kit.length,'Recall','Memory & connections'].map((s,i)=>btn(s,'group='+i+';render()',group===i?'primary':'soft')).join(''))}
 <div class=grid>${kit.map(([name,i,d],j)=>group&&group!==(j<6?1:2)?'':`<button class="tool c${j%3}" onclick="launch(${j})"><span class=badge>${icon(i)}</span><span class=arrow>↗</span><h3>${name}</h3><div>${d}</div></button>`).join('')}</div>`}
 function progressLab(){return '<h2>Your progress</h2>'+stats()+'<h2>Sessions completed</h2><div class=panel>'+kit.map(([n,i],k)=>'<div class=line><p>'+icon(i)+' '+n+'</p><b>'+done().filter(x=>x.t===k+3).length+'</b></div>').join('')+'</div>'}
 function launch(j,pick=false,source=null){
@@ -182,6 +183,7 @@ return out+bar(act('Choose another tool','switcher()')+btn('Start again','launch
 }
 function retryLab(){r.cards=r.results.filter(x=>!x.value).map(x=>r.cards[x.i]);r.results=[];r.index=0;r.done=false;update()}
 function outputLab(j){
+if(j===13)return eliSummary()
 return (j===9?mapView(false):'')+(r.sketchImg?'<img class=ref src="'+esc(r.sketchImg)+'">':'')+['keys','cue','link','limit','answerText','fix'].filter(k=>r[k]&&(k!=='keys'||j>=6)).map(k=>'<pre>'+esc(r[k])+'</pre>').join('')
 }
 function mapView(edit=true){
@@ -205,6 +207,7 @@ let words=(r.answerText||'').trim().split(/\s+/)
 return initials().map((v,i)=>'<span class="level '+(words[i]?.[0]?.toUpperCase()===v?'l3':'l1')+'">'+esc(v)+' · '+esc(keyList()[i])+'</span>').join('')
 }
 function workspace(j){
+if(j===13)return eliWorkspace()
 if(!r.hidden&&j<4)return '<h3>Study your reference</h3><p>When you’re ready, hide the notes and start from memory.</p>'+refLab()+act('Hide notes & begin','r.hidden=true;update()')
 if(r.check){
 let missing=keyList().filter(w=>!clean(r.answerText).includes(clean(w)))
@@ -232,3 +235,47 @@ if(j===8&&(!initials().length||r.answerText.trim().split(/\s+/).map(x=>x[0].toUp
 r.check=true;update()
 }
 idbKeyval.get('lab').then(data=>{if(data)db=data;render()}).catch(e=>{console.error(e);render();notify('Browser storage unavailable')})
+const eliExamples=[
+ [/\bphotosynthesis\b/i,'Plants use light to make sugar from water and a gas in the air called carbon dioxide.','Think of a leaf as a tiny kitchen. Sunlight powers the kitchen, and sugar is what it makes.'],
+ [/\bchlorophyll\b/i,'Chlorophyll is the green stuff in plants that catches light energy.','It works a bit like a solar panel on a calculator. Both capture energy from light.'],
+ [/\bstomata\b/i,'Leaves have tiny openings that let gases move in and out.','Imagine tiny windows in a leaf that can open and close.'],
+ [/\bionic bond(?:ing|s)?\b/i,'When an atom gives away electrons and another takes them, they get opposite charges. Those charges pull them together.','Think of how opposite poles of two magnets pull together. Here the pull comes from electric charges.'],
+ [/\bcovalent bond(?:ing|s)?\b/i,'Two atoms stay together by sharing one or more pairs of tiny particles called electrons.','Imagine two friends holding the same skipping rope between them.'],
+ [/\bdiffusion\b/i,'Tiny particles move in all directions. Overall, they spread from crowded places to less crowded ones.','Think of a drop of food colouring slowly spreading through still water.'],
+ [/\bevaporat(?:ion|es?)\b/i,'Some tiny particles escape from the surface of a liquid into the air as gas.','A wet shirt dries because the water escapes into the air.'],
+ [/\bcondensation\b/i,'Water vapour can cool down and turn into tiny drops of liquid water.','The drops on the outside of a cold drink come from the air around it.'],
+ [/\bfriction\b/i,'When two surfaces touch, they can push against each other to stop them sliding past one another.','Try sliding in socks on a smooth floor and then on a rug. Which feels harder?'],
+ [/\bdenominator\b/i,'The bottom number in a fraction tells you how many equal pieces make one whole.','In ¾, the 4 means you cut a pizza into four equal slices.'],
+ [/\binflation\b/i,'Prices in general go up over time, so the same money buys less.','Imagine your usual basket of groceries cost $20 last year. Now it costs $22.']
+]
+function eliDraft(line){
+ const sample=eliExamples.find(([pattern])=>pattern.test(line))
+ const swaps={'utilise':'use','utilize':'use','utilises':'uses','utilizes':'uses','approximately':'about','due to the fact that':'because','in order to':'to','is the process by which':'is when','requires':'needs','obtain':'get','prior to':'before','subsequently':'later','sufficient':'enough','glucose':'a sugar called glucose','by-product':'something extra made along the way','absorb':'take in','absorbs':'takes in','consists of':'is made of','is released':'comes out','is stored':'is kept','can be stored':'can be kept'}
+ let simple=line.replace(new RegExp('\\b('+Object.keys(swaps).join('|')+')\\b','gi'),(word,i)=>{
+ let value=swaps[word.toLowerCase()]
+ return i?value:value[0].toUpperCase()+value.slice(1)
+ })
+ return {simple:sample?.[1]||simple,example:sample?.[2]||'',kind:sample?'Example for this topic':simple===line?'Your sentence · try swapping a tricky word':'Suggested wording'}
+}
+function eliSummary(){
+ return r.cards.filter(c=>c.eli?.simple.trim()).map(c=>'<div class="feedback eli"><b>In simple words</b><p>'+esc(c.eli.simple)+'</p>'+(c.eli.example.trim()?'<b>Imagine this</b><p>'+esc(c.eli.example)+'</p>':'')+'<small>From your notes</small><p>'+esc(c.line)+'</p></div>').join('')
+}
+function eliMove(i){r.index=i;update()}
+function eliFinish(){
+ if(!r.cards.some(c=>c.eli?.simple.trim()))return notify('Write a simple explanation first.')
+ r.check=true;update()
+}
+function eliWorkspace(){
+ if(r.check)return '<h3>Could a five-year-old follow this?</h3><p>Read each explanation aloud. Check that it keeps the original meaning and that the example fits.</p>'+eliSummary()+bar(btn('Revise','r.check=false;update()')+act('Finish session','finishLab()'))
+ const i=r.index,c=r.cards[i],n=r.cards.length
+ if(!c.eli){c.eli=eliDraft(c.line);save()}
+ const draft=c.eli
+ const field=(k,label,hint)=>'<label>'+label+'<textarea placeholder="'+esc(hint)+'" oninput="r.cards[r.index].eli.'+k+'=this.value;save()">'+esc(draft[k])+'</textarea></label>'
+ return '<h3>Explain Like I’m 5</h3><p>Pick one idea at a time. Use short sentences and an example a child can picture.</p>'+
+ '<label>Idea '+(i+1)+' of '+n+'<select onchange="eliMove(+this.value)">'+r.cards.map((a,k)=>'<option value="'+k+'" '+(i===k?'selected':'')+'>'+(k+1)+' · '+esc(a.line.slice(0,70))+'</option>').join('')+'</select></label>'+
+ '<div class="feedback eli"><small>From your notes</small><p>'+esc(c.line)+'</p></div>'+
+ field('simple','In simple words · '+draft.kind,'What happens? Why? Use words you would say out loud.')+
+ field('example','Imagine this…','Think of something at home, at school or on the playground.')+
+ '<p>Suggestions use built-in examples and word swaps. Edit them to match your notes. Your review includes the ideas you open.</p>'+
+ bar((i?btn('← Previous','eliMove('+(i-1)+')'):'')+(i+1<n?btn('Next idea →','eliMove('+(i+1)+')'):'')+act('Review my explanations','eliFinish()'))
+}
